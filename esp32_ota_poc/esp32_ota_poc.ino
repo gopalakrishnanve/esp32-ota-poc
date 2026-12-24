@@ -93,7 +93,7 @@ void connectWiFi() {
 void printMemory() {
   uint32_t total = ESP.getHeapSize();
   uint32_t freeHeap = ESP.getFreeHeap();
-  Serial.printf("[build %d] heap used %u / %u bytes, free %u, lowest %u, "
+  Serial.printf("[build %d] OTA works %u / %u bytes, free %u, lowest %u, "
                 "largest block %u\n",
                 FW_BUILD, total - freeHeap, total, freeHeap,
                 ESP.getMinFreeHeap(), ESP.getMaxAllocHeap());

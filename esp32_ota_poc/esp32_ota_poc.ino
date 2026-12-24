@@ -34,7 +34,7 @@ void sendStatus() {
   HTTPClient http;
   if (!http.begin(client, STATUS_URL)) return;
 
-  String msg = "build " + String(FW_BUILD) +
+   String msg = "OTA work, build " + String(FW_BUILD) +
                ", free heap " + String(ESP.getFreeHeap()) +
                ", lowest " + String(ESP.getMinFreeHeap()) +
                ", uptime " + String(millis() / 60000) + " min";

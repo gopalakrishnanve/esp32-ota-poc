@@ -36,5 +36,14 @@ jobs:
         run: |
           cp out/esp32_ota_poc.ino.bin firmware.bin
           echo "${{ github.run_number }}" > version.txt
-          gh release create "build-${{ github.run_number }}" firmware.bin version.txt \
-            --title "Build ${{ github.run_number }}" --notes "Commit ${{ github.sha }}" --latest
+          tag="build-${{ github.run_number }}"
+          title="Build ${{ github.run_number }}"
+          notes="Commit ${{ github.sha }}"
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" firmware.bin version.txt --clobber
+            gh release edit "$tag" --title "$title" --notes "$notes" --latest
+          else
+            gh release create "$tag" firmware.bin version.txt \
+              --title "$title" --notes "$notes" --latest
+          fi

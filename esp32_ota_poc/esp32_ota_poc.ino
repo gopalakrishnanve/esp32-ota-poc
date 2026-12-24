@@ -16,12 +16,33 @@
 
 const char* RELEASE_URL =
     "https://github.com/" GITHUB_REPO "/releases/latest/download/";
+    
 
 const unsigned long REPORT_EVERY_MS = 5000;
 const unsigned long CHECK_EVERY_MS  = 60000;
 
 unsigned long lastReport = 0;
 unsigned long lastCheck  = 0;
+
+#define STATUS_URL "https://ntfy.sh/esp32-poc-CHANGE-THIS-83kq7x"
+const unsigned long STATUS_EVERY_MS = 600000;   // 10 minutes
+unsigned long lastStatus = 0;
+
+void sendStatus() {
+  NetworkClientSecure client;
+  client.useBuiltinCACertBundle();
+  HTTPClient http;
+  if (!http.begin(client, STATUS_URL)) return;
+
+  String msg = "build " + String(FW_BUILD) +
+               ", free heap " + String(ESP.getFreeHeap()) +
+               ", lowest " + String(ESP.getMinFreeHeap()) +
+               ", uptime " + String(millis() / 60000) + " min";
+  int code = http.POST(msg);
+  if (code != HTTP_CODE_OK) Serial.printf("Status failed, HTTP %d\n", code);
+  http.end();
+}
+
 
 String askSerial(const char* prompt) {
   Serial.println(prompt);
@@ -72,7 +93,7 @@ void connectWiFi() {
 void printMemory() {
   uint32_t total = ESP.getHeapSize();
   uint32_t freeHeap = ESP.getFreeHeap();
-  Serial.printf("[build %d] OTA %u / %u bytes, free %u, lowest %u, "
+  Serial.printf("[build %d] heap used %u / %u bytes, free %u, lowest %u, "
                 "largest block %u\n",
                 FW_BUILD, total - freeHeap, total, freeHeap,
                 ESP.getMinFreeHeap(), ESP.getMaxAllocHeap());
@@ -114,12 +135,16 @@ void checkForUpdate() {
   }
 }
 
+
+
 void setup() {
   Serial.begin(115200);
   delay(500);
   connectWiFi();
   checkForUpdate();
   lastCheck = millis();
+  sendStatus();
+  lastStatus = millis();
 }
 
 void loop() {
@@ -131,5 +156,10 @@ void loop() {
   if (millis() - lastCheck >= CHECK_EVERY_MS) {
     lastCheck = millis();
     if (WiFi.status() == WL_CONNECTED) checkForUpdate();
+  }
+
+    if (millis() - lastStatus >= STATUS_EVERY_MS) {
+    lastStatus = millis();
+    if (WiFi.status() == WL_CONNECTED) sendStatus();
   }
 }
